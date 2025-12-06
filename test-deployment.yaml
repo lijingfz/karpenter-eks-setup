@@ -1,0 +1,39 @@
+---
+# 测试部署 - 用于验证 Karpenter 自动扩展功能
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inflate
+  namespace: default
+spec:
+  replicas: 0  # 初始副本数为 0
+  selector:
+    matchLabels:
+      app: inflate
+  template:
+    metadata:
+      labels:
+        app: inflate
+    spec:
+      # 终止宽限期
+      terminationGracePeriodSeconds: 0
+      # 安全上下文
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 3000
+        fsGroup: 2000
+      containers:
+      - name: inflate
+        # 使用 pause 容器镜像
+        image: public.ecr.aws/eks-distro/kubernetes/pause:3.7
+        resources:
+          requests:
+            cpu: 1      # 每个 Pod 请求 1 个 CPU
+            memory: 1.5Gi  # 每个 Pod 请求 1.5 GiB 内存
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          capabilities:
+            drop:
+              - ALL

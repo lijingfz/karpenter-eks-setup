@@ -1,0 +1,100 @@
+---
+# Karpenter NodePool 配置
+# 定义节点池的规格和限制
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: default
+spec:
+  # 节点模板引用
+  template:
+    spec:
+      # 节点类别要求
+      requirements:
+        - key: kubernetes.io/arch
+          operator: In
+          values: ["amd64"]
+        - key: kubernetes.io/os
+          operator: In
+          values: ["linux"]
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["spot", "on-demand"]  # 支持 Spot 和按需实例
+        - key: karpenter.k8s.aws/instance-category
+          operator: In
+          values: ["c", "m", "r"]  # 计算优化、通用、内存优化
+        - key: karpenter.k8s.aws/instance-generation
+          operator: Gt
+          values: ["2"]  # 使用第 3 代及以上实例
+      # 引用 EC2NodeClass
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: default
+  # 资源限制
+  limits:
+    cpu: 1000  # 最多 1000 个 CPU 核心
+    memory: 1000Gi  # 最多 1000 GiB 内存
+  # 中断处理配置
+  disruption:
+    # 整合策略：当节点空闲或利用率不足时进行整合
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    # 整合后等待时间
+    consolidateAfter: 1m
+---
+# EC2NodeClass 配置
+# 定义 AWS EC2 实例的具体配置
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  # AMI 系列选择
+  amiFamily: AL2023  # Amazon Linux 2023
+  
+  # AMI 选择器 - 使用 SSM 参数自动选择最新的 EKS 优化 AMI
+  amiSelectorTerms:
+    - alias: al2023@latest  # 使用最新的 Amazon Linux 2023 EKS 优化 AMI
+  
+  # IAM 角色
+  role: "KarpenterNodeRole-eks-cluster"
+  
+  # 子网选择器 - 使用标签发现子网
+  subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "eks-cluster"
+  
+  # 安全组选择器 - 使用标签发现安全组
+  securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "eks-cluster"
+  
+  # 用户数据 - 节点启动时执行的脚本
+  userData: |
+    #!/bin/bash
+    # 自定义节点初始化脚本（可选）
+    echo "Karpenter 节点初始化完成"
+  
+  # 标签 - 应用到 EC2 实例的标签
+  tags:
+    Name: "karpenter-node"
+    ManagedBy: "karpenter"
+    Environment: "production"
+  
+  # 元数据选项
+  metadataOptions:
+    httpEndpoint: enabled
+    httpProtocolIPv6: disabled
+    httpPutResponseHopLimit: 2
+    httpTokens: required  # 强制使用 IMDSv2
+  
+  # 块设备映射 - 配置根卷
+  blockDeviceMappings:
+    - deviceName: /dev/xvda
+      ebs:
+        volumeSize: 100Gi  # 根卷大小
+        volumeType: gp3  # 使用 gp3 卷类型
+        iops: 3000
+        throughput: 125
+        encrypted: true  # 启用加密
+        deleteOnTermination: true

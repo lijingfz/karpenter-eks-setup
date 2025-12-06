@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::890717383483:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/93177499AD5FBD3DC2E5F2869D63D01B"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "oidc.eks.us-east-1.amazonaws.com/id/93177499AD5FBD3DC2E5F2869D63D01B:aud": "sts.amazonaws.com",
+          "oidc.eks.us-east-1.amazonaws.com/id/93177499AD5FBD3DC2E5F2869D63D01B:sub": "system:serviceaccount:kube-system:karpenter"
+        }
+      }
+    }
+  ]
+}

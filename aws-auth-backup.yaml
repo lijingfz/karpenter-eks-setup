@@ -1,0 +1,17 @@
+apiVersion: v1
+data:
+  mapAccounts: '[]'
+  mapRoles: '[{"rolearn":"arn:aws:iam::890717383483:role/EksStack-EksClusterNodegroupEksNodeGroupNodeGroupRo-98lQJVMJlMEu","username":"system:node:{{EC2PrivateDNSName}}","groups":["system:bootstrappers","system:nodes"]}]'
+  mapUsers: '[{"userarn":"arn:aws:iam::890717383483:user/jingamz","username":"arn:aws:iam::890717383483:user/jingamz","groups":["system:masters"]}]'
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"mapAccounts":"[]","mapRoles":"[{\"rolearn\":\"arn:aws:iam::890717383483:role/EksStack-EksClusterNodegroupEksNodeGroupNodeGroupRo-98lQJVMJlMEu\",\"username\":\"system:node:{{EC2PrivateDNSName}}\",\"groups\":[\"system:bootstrappers\",\"system:nodes\"]}]","mapUsers":"[{\"userarn\":\"arn:aws:iam::890717383483:user/jingamz\",\"username\":\"arn:aws:iam::890717383483:user/jingamz\",\"groups\":[\"system:masters\"]}]"},"kind":"ConfigMap","metadata":{"annotations":{},"labels":{"aws.cdk.eks/prune-c83e92dd2b1aa4dc002d72f312b4a01de314df2d13":""},"name":"aws-auth","namespace":"kube-system"}}
+  creationTimestamp: "2025-12-01T03:59:46Z"
+  labels:
+    aws.cdk.eks/prune-c83e92dd2b1aa4dc002d72f312b4a01de314df2d13: ""
+  name: aws-auth
+  namespace: kube-system
+  resourceVersion: "3204"
+  uid: 0b2a51ee-06e3-4f7b-a7d1-373b193b63d2
